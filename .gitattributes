@@ -1,0 +1,15 @@
+# Checked-in DERIVED artifacts — regenerated from source, never hand-edited.
+#
+#   assets/ir.gbnf  emitted by `cargo run -- emit-gbnf`.
+#
+#  1. linguist-generated — collapse it in GitHub PR diffs, so a review sees the
+#     source change, not the regenerated grammar.
+#
+#  2. merge=keep-ours — never attempt a three-way merge of the artifact. The
+#     authoritative bytes are REGENERATED against the merged source, and the
+#     `checked_in_grammar_matches_emitter` test regenerates the grammar in
+#     memory and asserts it equals the checked-in file, so a stale commit fails
+#     the build. Register the driver once per clone with
+#     `git config merge.keep-ours.driver true`; without it git falls back to a
+#     manual conflict resolve.
+assets/ir.gbnf      linguist-generated=true merge=keep-ours
