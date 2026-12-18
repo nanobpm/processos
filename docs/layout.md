@@ -119,7 +119,7 @@ first place to look before touching the solver.
 
 ## Slice 15 — Layout quality tools (`conformance`, `gates`, `polish`, `guarded`)
 
-Slice 15 ports four patterns from the [`camunda-consulting/bpmn-layout-bakeoff`](https://github.com/camunda-consulting/bpmn-layout-bakeoff) project so ProcessOS can *measure* what its solvers produce, not just eyeball it. All four live under [`processos::layout`](../src/layout/) and are exposed through two HTTP endpoints.
+Slice 15 ports four patterns from the [`camunda-consulting/bpmn-layout-bakeoff`](https://github.com/camunda-consulting/bpmn-layout-bakeoff) project so ProcessOS can *measure* what its solvers produce, not just eyeball it. All four live under [`processos::layout`](../src/layout) and are exposed through two HTTP endpoints.
 
 ### The conformance score
 

@@ -20,7 +20,9 @@ default = ["duckdb-bundled"]
 duckdb-bundled = ["duckdb/bundled"]
 
 [dependencies]
-nano-tls = { path = "../server/crates/nano-tls", features = ["reqwest"] }
+# Nano crates are pinned to a nano-bpm revision (processos moved out of
+# nanobpm/nano-bpm in nanobpm/nano-bpm#3608); bump `rev` deliberately.
+nano-tls = { git = "https://github.com/nanobpm/nano-bpm", rev = "85ff4363df7b434109b0331e7a2e92b9905b02c4", features = ["reqwest"] }
 axum = "0.8"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "process", "io-util", "time"] }
 serde = { version = "1", features = ["derive"] }
@@ -37,16 +39,16 @@ tracing = "0.1"
 tracing-subscriber = "0.3"
 # The MVP optimization harness (SimRunner) embeds the REAL engine for
 # trustworthy native replay — exactly as production runs it. engine-core is
-# lean/zero-dependency and std-only; this is a one-way `path` dependency (Nano's
+# lean/zero-dependency and std-only; this is a one-way git dependency (Nano's
 # engine never links ProcessOS). `serde` enables natural JSON variable I/O.
-nanobpmn-engine-core = { path = "../engine-core", features = ["serde"] }
+nanobpmn-engine-core = { git = "https://github.com/nanobpm/nano-bpm", rev = "85ff4363df7b434109b0331e7a2e92b9905b02c4", features = ["serde"] }
 # Worker-scaling / provisioning advisor — the single source of truth for the
 # per-job-type classification (starved / under-provisioned / server-bound) and
 # the Little's-Law worker sizing. Lives on the Nano side (a `server/crates/*`
 # leaf) so the gateway's `/console/api/provisioning` endpoint reuses the *same*
 # logic without Nano ever linking ProcessOS; ProcessOS (which may link Nano
 # crates) re-exports it in `src/advisor.rs`. See #1294.
-nano-provisioning-advisor = { path = "../server/crates/nano-provisioning-advisor" }
+nano-provisioning-advisor = { git = "https://github.com/nanobpm/nano-bpm", rev = "85ff4363df7b434109b0331e7a2e92b9905b02c4" }
 # Embedded analytic SQL engine for the LLM-driven data-analysis tools (querying
 # the trace corpus). The default `duckdb-bundled` feature compiles DuckDB from
 # source (one-time C++ build) so shipped binaries are self-contained with no

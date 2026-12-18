@@ -1214,6 +1214,7 @@ dependencies = [
 [[package]]
 name = "nano-provisioning-advisor"
 version = "0.0.1"
+source = "git+https://github.com/nanobpm/nano-bpm?rev=85ff4363df7b434109b0331e7a2e92b9905b02c4#85ff4363df7b434109b0331e7a2e92b9905b02c4"
 dependencies = [
  "serde",
 ]
@@ -1221,6 +1222,7 @@ dependencies = [
 [[package]]
 name = "nano-tls"
 version = "0.0.1"
+source = "git+https://github.com/nanobpm/nano-bpm?rev=85ff4363df7b434109b0331e7a2e92b9905b02c4#85ff4363df7b434109b0331e7a2e92b9905b02c4"
 dependencies = [
  "reqwest",
  "rustls",
@@ -1230,6 +1232,7 @@ dependencies = [
 [[package]]
 name = "nanobpmn-engine-core"
 version = "0.1.0"
+source = "git+https://github.com/nanobpm/nano-bpm?rev=85ff4363df7b434109b0331e7a2e92b9905b02c4#85ff4363df7b434109b0331e7a2e92b9905b02c4"
 dependencies = [
  "libm",
  "serde",

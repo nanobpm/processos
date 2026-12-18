@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  processos:
+    name: processos (clippy + test)
+    runs-on: ubuntu-24.04
+    env:
+      # Link a PREBUILT DuckDB (DUCKDB_LIB_DIR from the libduckdb action) instead
+      # of compiling the bundled C++ amalgamation (~20 min cold). Builds run
+      # `--no-default-features` so `duckdb/bundled` is off.
+      DUCKDB_DOWNLOAD_LIB: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: 1.100.1
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Prebuilt libduckdb (cached)
+        uses: ./.github/actions/libduckdb
+      - name: Clippy
+        run: cargo clippy --no-default-features --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --no-default-features
+
+  roundtrip-lean:
+    name: Lean round-trip proof
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Lean (elan)
+        run: |
+          # Pinned elan installer (v4.2.4), verified before it runs.
+          ELAN_INIT_SHA256=a620ff1641616222c8d37c54845492004bb84d6877cdbc944dd65c1aa685bf53
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 https://raw.githubusercontent.com/leanprover/elan/227caca133724d5516bee25c2aeb3e609478f2d8/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          echo "${ELAN_INIT_SHA256}  $RUNNER_TEMP/elan-init.sh" | sha256sum -c -
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: lake build
+        working-directory: lean
+        run: lake build

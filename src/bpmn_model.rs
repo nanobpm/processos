@@ -5608,7 +5608,7 @@ mod tests {
 
     #[test]
     fn external_agent_job_type_survives_xml_and_ir_round_trips() {
-        let model = include_str!("../../engine-core/tests/fixtures/external-agent-job-type.bpmn");
+        let model = include_str!("../fixtures/engine-core/external-agent-job-type.bpmn");
         for declaration in [
             "<zeebe:taskDefinition type=\"senior:rebase\"/>",
             "<zeebe:taskDefinition type=\"= localRoute\"/>",
@@ -5703,7 +5703,7 @@ mod tests {
     }
 
     fn authored_adhoc_catalog_xml() -> String {
-        let source = include_str!("../../engine-core/tests/fixtures/external-agent-job-type.bpmn");
+        let source = include_str!("../fixtures/engine-core/external-agent-job-type.bpmn");
         let tools = r#"
       <bpmn:serviceTask id="Lookup" name="Look up account">
         <bpmn:extensionElements>
@@ -8690,7 +8690,7 @@ resourceType=\"GenericScript\" bindingType=\"versionTag\" versionTag=\"v3\"/>"
     #[test]
     fn definition_to_xml_labeled_preserves_zeebe_properties_across_round_trip() {
         const MCP_FIXTURE: &str =
-            include_str!("../../engine-core/tests/fixtures/mcp-process-with-inputs.bpmn");
+            include_str!("../fixtures/engine-core/mcp-process-with-inputs.bpmn");
         let def = parse_bpmn(MCP_FIXTURE)
             .expect("parse")
             .into_iter()
@@ -8737,7 +8737,7 @@ resourceType=\"GenericScript\" bindingType=\"versionTag\" versionTag=\"v3\"/>"
     #[test]
     fn ir_round_trip_preserves_zeebe_properties() {
         const MCP_FIXTURE: &str =
-            include_str!("../../engine-core/tests/fixtures/mcp-process-with-inputs.bpmn");
+            include_str!("../fixtures/engine-core/mcp-process-with-inputs.bpmn");
         let def = parse_bpmn(MCP_FIXTURE)
             .expect("parse")
             .into_iter()

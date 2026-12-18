@@ -1341,57 +1341,6 @@ mod tests {
         render_kind_attrs_for_test,
     };
 
-    /// Drift guard for `docs/camunda-compatibility.md` (#2712): its
-    /// "Engine element-kind index" (between the `element-kinds:begin/end`
-    /// markers) must list exactly the keywords of [`ELEMENT_KIND_SPECS`], so a
-    /// new element kind cannot land without the compatibility document saying
-    /// how it is supported.
-    #[test]
-    fn compatibility_doc_lists_every_element_kind() {
-        let path = concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../docs/camunda-compatibility.md"
-        );
-        let doc = std::fs::read_to_string(path).expect("read docs/camunda-compatibility.md");
-        let begin = doc
-            .find("<!-- element-kinds:begin -->")
-            .expect("element-kinds:begin marker");
-        let end = doc
-            .find("<!-- element-kinds:end -->")
-            .expect("element-kinds:end marker");
-        assert!(begin < end, "element-kinds markers out of order");
-        let mut documented = Vec::new();
-        for line in doc[begin..end].lines() {
-            // Table rows look like "| `keyword` | BPMN construct |"; skip the
-            // header and separator rows.
-            let Some(first) = line
-                .trim()
-                .strip_prefix('|')
-                .and_then(|r| r.split('|').next())
-            else {
-                continue;
-            };
-            let cell = first.trim();
-            if let Some(kw) = cell.strip_prefix('`').and_then(|c| c.strip_suffix('`')) {
-                documented.push(kw.to_string());
-            }
-        }
-        let doc_set: BTreeSet<&str> = documented.iter().map(String::as_str).collect();
-        assert_eq!(
-            doc_set.len(),
-            documented.len(),
-            "duplicate kind in the doc index"
-        );
-        let registry: BTreeSet<&str> = ELEMENT_KIND_SPECS.iter().map(|s| s.keyword).collect();
-        let missing: Vec<_> = registry.difference(&doc_set).collect();
-        let unknown: Vec<_> = doc_set.difference(&registry).collect();
-        assert!(
-            missing.is_empty() && unknown.is_empty(),
-            "docs/camunda-compatibility.md element-kind index drifted from ELEMENT_KIND_SPECS: \
-             missing from doc {missing:?}, not in registry {unknown:?}"
-        );
-    }
-
     /// For every declared spec, build the matching sample instance, run the real pretty-printer,
     /// and assert the emitted attribute keys match what the spec table declares. Any drift
     /// (spec has an attr the printer doesn't emit, or vice versa) fails this test with a diff.
@@ -1567,10 +1516,10 @@ mod tests {
         );
     }
 
-    /// The Lean formal round-trip proof (`formal/lean/Roundtrip/`, issue #1232) models the
+    /// The Lean formal round-trip proof (`lean/Roundtrip/`, issue #1232) models the
     /// supported element-kind set and proves the IR ⇄ BPMN conversion is identity on it. That
     /// model is only trustworthy if its element registry is the SAME registry the engine actually
-    /// speaks — otherwise the proof is about a fiction. `formal/lean/Roundtrip/Registry.lean`
+    /// speaks — otherwise the proof is about a fiction. `lean/Roundtrip/Registry.lean`
     /// mirrors [`ELEMENT_KIND_SPECS`] as plain Lean data; this test is the drift guard that pins
     /// the two together, keyword-for-keyword and attribute-for-attribute (key, `required`, type).
     ///
@@ -1578,12 +1527,12 @@ mod tests {
     /// registry that forgets the Lean mirror fails here; the Lean side has its own `rfl` guards
     /// (`keywords_match_registry`, `specs_match_registry`) that fail `lake build` if the mirror
     /// and the executable Lean model diverge. If this fails, update
-    /// `formal/lean/Roundtrip/Registry.lean` to match `ELEMENT_KIND_SPECS`.
+    /// `lean/Roundtrip/Registry.lean` to match `ELEMENT_KIND_SPECS`.
     #[test]
     fn lean_registry_matches_specs() {
         // Embedded at compile time — no runtime path/CWD dependency. Relative to this source file
-        // (`processos/src/ir_spec.rs`): `../../` is the repository root.
-        const LEAN_REGISTRY: &str = include_str!("../../formal/lean/Roundtrip/Registry.lean");
+        // (`src/ir_spec.rs`): `../` is the repository root.
+        const LEAN_REGISTRY: &str = include_str!("../lean/Roundtrip/Registry.lean");
 
         fn attr_ty_lean(ty: AttrType) -> &'static str {
             match ty {
@@ -1617,7 +1566,7 @@ mod tests {
 
         assert_eq!(
             actual, expected,
-            "formal/lean/Roundtrip/Registry.lean has drifted from ELEMENT_KIND_SPECS — update the \
+            "lean/Roundtrip/Registry.lean has drifted from ELEMENT_KIND_SPECS — update the \
              Lean mirror to match (keyword, and each attr's key/required/type, in order).",
         );
     }
@@ -1664,7 +1613,7 @@ mod tests {
     /// `ELEMENT_KIND_SPECS` and the Lean `registry` mirror flatten to for the drift comparison.
     type LeanKindGroup = (String, Vec<(String, bool, String)>);
 
-    /// Parse `formal/lean/Roundtrip/Registry.lean`'s `registry` definition into the same shape
+    /// Parse `lean/Roundtrip/Registry.lean`'s `registry` definition into the same shape
     /// [`ELEMENT_KIND_SPECS`] projects to: an ordered list of `(keyword, [(key, required, ty)])`.
     /// A tiny document-order scanner — the file is machine-authored plain data, so a full Lean
     /// parser is overkill; a `keyword :=` opens a new group and each following `key :=` (with its

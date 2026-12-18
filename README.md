@@ -1,5 +1,12 @@
 # ProcessOS
 
+> Moved out of [nanobpm/nano-bpm](https://github.com/nanobpm/nano-bpm) (its history is
+> kept here; see nanobpm/nano-bpm#3608). Nano crates (`nanobpmn-engine-core`,
+> `nano-tls`, `nano-provisioning-advisor`) are git dependencies pinned to a nano-bpm
+> revision in `Cargo.toml`; bump the `rev` deliberately. Build and test with a prebuilt
+> DuckDB: `DUCKDB_DOWNLOAD_LIB=1 cargo test --no-default-features`. The Lean round-trip
+> proof is in `lean/` (`cd lean && lake build`).
+
 The runtime **process-optimization plane** for Nano BPM — a separate component, on
 the principle that **Nano handles production, ProcessOS handles optimization.**
 
@@ -7,16 +14,16 @@ It runs as its own process with its own webserver and talks to a Nano cluster *o
 over Nano's public HTTP contracts. The dependency is one-way: ProcessOS reads Nano;
 **Nano never depends on ProcessOS** and runs unaffected when this binary is absent.
 
-See [`../docs/processos-index.md`](../docs/processos-index.md) for the design-series
-reading guide, [`../docs/processos-design.md`](../docs/processos-design.md) for where
+See [`../docs/processos-index.md`](docs/processos-index.md) for the design-series
+reading guide, [`../docs/processos-design.md`](docs/processos-design.md) for where
 the optimizer lives and its contracts, and
-[`../docs/process-optimization-design.md`](../docs/process-optimization-design.md) for
+[`../docs/process-optimization-design.md`](docs/process-optimization-design.md) for
 the optimization loop it implements.
 
 ## Status
 
 The optimization rig and the self-hosting **cockpit** are built and green
-(`make processos-test`). The loop is **measure → calibrate → hypothesize → rank →
+(`cargo test`). The loop is **measure → calibrate → hypothesize → rank →
 replay**, and it is **suggest-only**: nothing is actuated automatically — the engine
 stays untouched and a human/verifier decides.
 
@@ -371,7 +378,7 @@ timers, or user-task inputs is therefore only partially replayable. The queue-vs
 split needs `JOB_BATCH ACTIVATED` records in the export; without them the whole job wait is
 reported as `serviceMs`.
 
-See **[`docs/processos-camunda-import.md`](../docs/processos-camunda-import.md)** for the
+See **[`docs/processos-camunda-import.md`](docs/processos-camunda-import.md)** for the
 full reference: the complete record→trace mapping, accepted input layouts, getting records
 out of Camunda, known limits, and the path from this offline transformer to an in-engine
 Zeebe exporter.
